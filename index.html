@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>민원 분야 추천</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        input, button { padding: 10px; font-size: 16px; }
+        .spinner {
+            /* 로딩 스피너 디자인 */
+            display: none; width: 30px; height: 30px; border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db; border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .result { font-size: 1.5em; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>다산콜센터 민원 분야 추천</h1>
+    <p>궁금한 키워드를 입력해 보세요!</p>
+    <input type="text" id="keywordInput" placeholder="예: 주차">
+    <button onclick="searchKeyword()">추천 받기</button>
+
+    <div id="loadingSpinner" class="spinner"></div>
+    <div id="resultArea" class="result"></div>
+
+    <script>
+        const keywordInput = document.getElementById('keywordInput');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultArea = document.getElementById('resultArea');
+
+        async function searchKeyword() {
+            const keyword = keywordInput.value;
+            if (!keyword) {
+                alert('키워드를 입력해 주세요.');
+                return;
+            }
+
+            resultArea.textContent = ''; // 이전 결과 삭제
+            loadingSpinner.style.display = 'block'; // 로딩 스피너 보이기
+
+            try {
+                // 2단계에서 만든 서버로 키워드를 보냅니다.
+                const response = await fetch(`http://localhost:3000/search?keyword=${encodeURIComponent(keyword)}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultArea.textContent = `추천 분야: ${data.topField}`;
+                } else {
+                    resultArea.textContent = `오류: ${data.error}`;
+                }
+            } catch (error) {
+                resultArea.textContent = '서버와 연결할 수 없습니다.';
+            } finally {
+                loadingSpinner.style.display = 'none'; // 로딩 스피너 숨기기
+            }
+        }
+    </script>
+</body>
+</html>
